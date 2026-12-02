@@ -26,17 +26,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+
+      # pnpm 需在 setup-node 之前安装，setup-node 才能定位 pnpm store 做缓存
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          # 与本地 pnpm 11 及 lockfileVersion 9.0 匹配，pnpm 8 无法读取新 lockfile
+          version: 11
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '24'
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 8
+          cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install
@@ -45,7 +48,7 @@ jobs:
         run: pnpm build
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
 
